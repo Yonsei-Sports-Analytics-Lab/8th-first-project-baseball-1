@@ -28,13 +28,15 @@ def reverse_game_pitches(file_name: str, overwrite: bool = False):
         
     print("같은 'game_date' 내의 데이터 순서를 역순으로 변경합니다...")
     
-    # 연속된 game_date 블록별로 그룹 ID 부여 (거시적 순서 유지)
-    df['group_id'] = (df['game_date'] != df['game_date'].shift()).cumsum()
-    # 그룹 내에서 역순 인덱스 생성
-    df['reverse_idx'] = df.groupby('group_id').cumcount(ascending=False)
+    # 1. game_date 단위로 그룹을 묶고, 그룹 내에서 원래 행들의 역순 위치(인덱스)를 계산합니다.
+    df['reverse_group_idx'] = df.groupby('game_date').cumcount(ascending=False)
     
-    # 그룹 ID(정방향), 역순 인덱스(정방향) 기준으로 정렬하여 해당 날짜 내의 데이터만 역순으로 뒤집기
-    reversed_df = df.sort_values(['group_id', 'reverse_idx']).drop(columns=['group_id', 'reverse_idx']).reset_index(drop=True)
+    # 2. 첫 번째 기준: game_date 오름차순 (과거 날짜부터)
+    #    두 번째 기준: reverse_group_idx 오름차순 (그룹 내부 역순 정렬)
+    reversed_df = df.sort_values(by=['game_date', 'reverse_group_idx'], ascending=[True, True])
+    
+    # 임시 컬럼 삭제 및 인덱스 초기화
+    reversed_df = reversed_df.drop(columns=['reverse_group_idx']).reset_index(drop=True)
     
     # 불필요한 인덱스 컬럼(Unnamed: 0 등) 제거
     unnamed_cols = [col for col in reversed_df.columns if 'Unnamed:' in col]
