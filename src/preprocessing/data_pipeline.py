@@ -8,9 +8,9 @@ from src.preprocessing.add_ops import add_ops_feature
 from src.preprocessing.add_prev_pitch import add_prev_pitch_feature
 from src.preprocessing.regularization import apply_regularization
 
-def run_pipeline(last_name: str, regular: bool = True):
+def run_pipeline(raw_file_name):
     print("="*50)
-    print(f"데이터 전처리 진행할 선수: {last_name}")
+    print(f"데이터 전처리 진행할 선수: {raw_file_name.split('_')[0]}")
     print("="*50)
     
     # [Step 1] Column Extract
@@ -23,7 +23,7 @@ def run_pipeline(last_name: str, regular: bool = True):
     ]
     
     # 원본 파일명 리턴
-    file_name = extract_column(selected_columns, last_name, regular)
+    file_name = extract_column(selected_columns, raw_file_name)
     print(f"-> 전처리 파일 이름: {file_name}")
 
     current_file = Path(__file__).resolve()
@@ -68,4 +68,4 @@ def run_pipeline(last_name: str, regular: bool = True):
 
 if __name__ == "__main__":
     # 단독 테스트를 위한 코드
-    run_pipeline('verlander', regular=True)
+    run_pipeline('kershaw_2024-2025_regular_season.csv')

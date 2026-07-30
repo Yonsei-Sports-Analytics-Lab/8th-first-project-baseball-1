@@ -19,7 +19,7 @@ def pitcher_crawl(last_name: str, first_name: str, from_year: int, to_year: int,
     # 만약 to_year가 from_year보다 작다면 오류 발생
     if (to_year < from_year):
         print("연도 입력이 잘못되었습니다. 크롤링을 종료합니다.")
-        return -1
+        return None
 
     # 선수 이름을 통해 mlb id 찾기
     try:
@@ -27,7 +27,7 @@ def pitcher_crawl(last_name: str, first_name: str, from_year: int, to_year: int,
         jv_id = player_info['key_mlbam'].values[0]
     except:
         print('선수 이름이 올바르지 않습니다. 크롤링을 종료합니다.')
-        return -1
+        return None
 
     # from_year 연도의 개막일과 to_year 연도의 정규시즌/포스트시즌 마지막 경기 확인
     all_data_list = []
@@ -46,13 +46,23 @@ def pitcher_crawl(last_name: str, first_name: str, from_year: int, to_year: int,
 
     # 정규 시즌 또는 포스트시즌 데이터만 따로 뽑기
     current_file = Path(__file__).resolve()
+    file_name = ''
     if regular:
-        target_path = current_file.parent.parent.parent / 'data' / 'raw' / f'{last_name}_regular_season.csv'
+        file_name = f'{last_name}_{str(from_year)}-{str(to_year)}_regular_season.csv'
         pitcher_data = total_jv_data[total_jv_data['game_type'] == 'R']
     else:
-        target_path = current_file.parent.parent.parent / 'data' / 'raw' / f'{last_name}_post_season.csv'
+        file_name = f'{last_name}_{str(from_year)}-{str(to_year)}_post_season.csv'
         pitcher_data = total_jv_data[total_jv_data['game_type'].isin(['F', 'D', 'L', 'W'])]
 
+    target_path = current_file.parent.parent.parent / 'data' / 'raw' / file_name
     target_path.parent.mkdir(parents=True, exist_ok=True)
     pitcher_data.to_csv(target_path, index=False, encoding='utf-8-sig')
-    return 1
+    return file_name
+
+if __name__ == '__main__':
+    last_name = 'kershaw'
+    first_name = 'clayton'
+    from_year = 2024
+    to_year = 2025
+    regular = True
+    pitcher_crawl(last_name, first_name, from_year, to_year, regular)
