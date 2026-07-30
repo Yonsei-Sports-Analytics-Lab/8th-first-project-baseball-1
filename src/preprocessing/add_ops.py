@@ -46,7 +46,7 @@ def calculate_ops(df_batter):
 이후, 각 상대 타자를 확인해 직전 년도 해당 구종에 대한 OPS를 구해 위 속성값에 추가합니다.
 - file_name: 확장자까지 포함한 파일명 (예: 'verlander_regular_season_v0.csv')
 """
-def add_ops_feature(file_name: str):
+def add_ops_feature(file_name: str, overwrite: bool = False):
     current_file = Path(__file__).resolve()
     base_dir = current_file.parent.parent.parent
     
@@ -128,12 +128,16 @@ def add_ops_feature(file_name: str):
         df.drop(columns=unnamed_cols, inplace=True)
     
     # Save the result
-    if file_name.endswith('.csv'):
-        output_name = file_name.replace('.csv', '_ops.csv')
+    output_name = ''
+    if overwrite:
+        output_path = input_path
     else:
-        output_name = file_name + '_ops.csv'
-        
-    output_path = base_dir / 'data' / 'processed' / output_name
+        if file_name.endswith('.csv'):
+            output_name = file_name.replace('.csv', '_ops.csv')
+        else:
+            output_name = file_name + '_ops.csv'
+        output_path = base_dir / 'data' / 'processed' / output_name
     
     df.to_csv(output_path, index=False, encoding='utf-8-sig')
-    print(f"Successfully saved to {output_path}")
+    print(f"상대 타자의 OPS 속성 추가 작업이 완료되었습니다. 결과가 저장된 경로: {output_path}")
+    return output_name

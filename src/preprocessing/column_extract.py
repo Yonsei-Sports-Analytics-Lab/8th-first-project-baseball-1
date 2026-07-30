@@ -34,3 +34,5 @@ def extract_column(selected_columns: list, last_name, regular=True):
             target_data.to_csv(target_path, index=False, encoding='utf-8-sig')
             print(f"{target_path}에 해당 데이터를 저장했습니다.")
             flag = False
+            
+    return file_name

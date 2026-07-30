@@ -67,7 +67,8 @@ def add_prev_pitch_feature(file_name: str, overwrite: bool = False):
     unnamed_cols = [col for col in df.columns if 'Unnamed:' in col]
     if unnamed_cols:
         df.drop(columns=unnamed_cols, inplace=True)
-    
+
+    output_name = ''
     if overwrite:
         output_path = input_path
     else:
@@ -78,7 +79,8 @@ def add_prev_pitch_feature(file_name: str, overwrite: bool = False):
         output_path = base_dir / 'data' / 'processed' / output_name
         
     df.to_csv(output_path, index=False, encoding='utf-8-sig')
-    print(f"작업이 완료되었습니다. 결과가 저장된 경로: {output_path}")
+    print(f"이전 투구 속성 추가 작업이 완료되었습니다. 결과가 저장된 경로: {output_path}")
+    return output_name
 
 if __name__ == "__main__":
     # 단독 테스트 코드
