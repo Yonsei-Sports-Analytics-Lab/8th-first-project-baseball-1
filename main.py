@@ -10,6 +10,3 @@ selected_columns = [
     'balls', 'strikes', 'outs_when_up', 'on_1b', 'on_2b', 'on_3b', 'stand',
     'pitch_number', 'events'
 ]
-
-extract_column(selected_columns, 'verlander', True)
-
