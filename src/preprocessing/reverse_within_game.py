@@ -44,7 +44,7 @@ def reverse_game_pitches(file_name: str, overwrite: bool = False):
         reversed_df.drop(columns=unnamed_cols, inplace=True)
 
 
-    output_name = ''
+    output_name = file_name
     if overwrite:
         output_path = input_path
     else:
@@ -59,7 +59,4 @@ def reverse_game_pitches(file_name: str, overwrite: bool = False):
     return output_name
 
 if __name__ == "__main__":
-    # 단독으로 실행할 때의 테스트 코드
-    # 기본적으로 원본을 덮어쓰지 않고 _reversed.csv로 생성하도록 테스트
-    test_file = 'verlander_regular_season_v0.csv'
-    reverse_game_pitches(test_file, overwrite=False)
+    reverse_game_pitches('sample_data_step3.csv', overwrite=False)

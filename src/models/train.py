@@ -9,12 +9,14 @@ from src.models.lstm_classifier import build_lstm_model
 from pathlib import Path
 import pandas as pd
 from datetime import datetime
+from src.utils.load_data import load_data
 # from src.preprocessing.data_loader import load_data  <- 전처리된 데이터를 불러오는 함수라 가정
 # from src.utils.training_utils import compute_sample_weights <- 가중치 계산 함수라 가정
 
 
 '''
 lstm 학습 함수
+학습 history(시각화 자료)를 return 합니다.
 입력 데이터 차원: (경기 수, 투구 수, input 속성 개수)
 정답 데이터 차원: (경기 수, 투구 수, output 속성 개수)
 - train_name: train dataset 파일 이름(확장자 포함)
@@ -32,26 +34,18 @@ def lstm_train(train_name:str, test_name:str, load_model_name = None, custom_wei
     custom_str = now_time.strftime("%y%m%d_%H-%M")
 
     # 1. 데이터 로드 (X_train, Y_train, X_test, Y_test 등)
-    # Train, Test csv 읽기
-    train_path = Path(__file__).resolve().parent.parent.parent / 'data' / 'processed' / train_name
-    train_df = pd.read_csv(train_path)
-    test_path = Path(__file__).resolve().parent.parent.parent / 'data' / 'processed' / test_name
-    test_df = pd.read_csv(test_path)
+    # src.utils.load_data 활용
+    train_pitch_type_np, X_train, Y_train = load_data(train_name)
+    if train_pitch_type_np is None:
+        return None
+
+    test_pitch_type_np, X_test, Y_test = load_data(test_name)
+    if test_pitch_type_np is None:
+        return None
+
 
     # Train, Test 데이터 속 구종 종류 확인
     print('Train 데이터와 Test 데이터 속 구종 종류를 확인하겠습니다.\n두 데이터의 구종 종류가 다를 경우 프로그램을 종료합니다.')
-
-    # Train 데이터 속 구종 종류 확인
-    if (train_df['pitch_type'].isnull().values.any()):
-        print("구종에 nan이 발견되었습니다.\n프로그램을 종료합니다.")
-        return None
-    train_pitch_type_np = train_df['pitch_type'].unique()
-
-    # Test 데이터 속 구종 종류 확인
-    if (test_df['pitch_type'].isnull().values.any()):
-        print("Test 데이터에 nan이 발견되어 제거합니다.")
-        test_df = test_df.dropna(subset=['pitch_type'])
-    test_pitch_type_np = test_df['pitch_type'].unique()
 
     if (set(train_pitch_type_np) == set(test_pitch_type_np)):
         print(f"두 데이터셋의 구종이 동일합니다.\n발견된 구종: {train_pitch_type_np}")
@@ -60,32 +54,8 @@ def lstm_train(train_name:str, test_name:str, load_model_name = None, custom_wei
         return None
 
     pitch_type_np = train_pitch_type_np
-    pitch_type_num = train_df['pitch_type'].nunique()
+    pitch_type_num = train_pitch_type_np.shape[0]
 
-    # Input, Output에 넣을 차원의 속성 정의
-    pitch_type_attributes = ['pitch_'+pitch_type_np[i] for i in range(pitch_type_num)]
-    prev_type_attributes = ['prev_pitch_'+pitch_type_np[i] for i in range(pitch_type_num)]
-    prev_attributes = prev_type_attributes + ['prev_result_ball', 'prev_result_strike']
-    batter_attributes = ['batter_side'] + ['OPS%_'+pitch_type_np[i] for i in range(pitch_type_num)]
-    input_dimensions = ['pressure', 'ball_weight', 'strike_weight', 'outs_ratio', 'runner_on_1b', 'runner_on_2b', 'runner_on_3b'] + prev_attributes + batter_attributes
-    output_dimensions = pitch_type_attributes
-
-    # 게임 날짜별로 grouping
-    train_grouped = train_df.groupby('game_date')
-    train_input_samples = [group[input_dimensions].to_numpy() for _, group in train_grouped]
-    train_output_samples = [group[output_dimensions].to_numpy() for _, group in train_grouped]
-    test_grouped = test_df.groupby('game_date')
-    test_input_samples = [group[input_dimensions].to_numpy() for _, group in test_grouped]
-    test_output_samples = [group[output_dimensions].to_numpy() for _, group in test_grouped]
-
-    # 데이터셋 생성
-    # 경기당 투구수가 다르기 때문에 고정된 크기를 위해 padding을 진행
-    # X: 입력값, Y: 정답 레이블
-    X_train = pad_sequences(train_input_samples, dtype='float32', padding='post', value=0.0)
-    Y_train = pad_sequences(train_output_samples, dtype='float32', padding='post', value=0.0)
-    X_test = pad_sequences(test_input_samples, dtype='float32', padding='post', value=0.0)
-    Y_test = pad_sequences(test_output_samples, dtype='float32', padding='post', value=0.0)
-    
     time_steps = X_train.shape[1]
     n_features = X_train.shape[2]
     n_classes = pitch_type_num # 이 값도 상수나 설정값으로 주입
@@ -168,8 +138,11 @@ def lstm_train(train_name:str, test_name:str, load_model_name = None, custom_wei
         sample_weight=sample_weights,
         callbacks=[checkpoint, early_stopping]
     )
+
+    print(f'\n학습이 완료되었습니다. 모델은 {model_path}에 저장되었습니다.')
+
+    return history
     
 
 if __name__ == '__main__':
-    #lstm_train('kershaw_features_regular_season_~2024.csv', 'kershaw_features_regular_season_2025.csv')
-    lstm_train('kershaw_features_regular_season_~2024.csv', 'kershaw_features_regular_season_2025.csv', 'kershaw_features_regular_season_~2024_260731_16-50.keras')
+    lstm_train('sample_data_train.csv', 'sample_data_test.csv')

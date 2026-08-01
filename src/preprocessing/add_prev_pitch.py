@@ -68,7 +68,7 @@ def add_prev_pitch_feature(file_name: str, overwrite: bool = False):
     if unnamed_cols:
         df.drop(columns=unnamed_cols, inplace=True)
 
-    output_name = ''
+    output_name = file_name
     if overwrite:
         output_path = input_path
     else:
@@ -83,7 +83,4 @@ def add_prev_pitch_feature(file_name: str, overwrite: bool = False):
     return output_name
 
 if __name__ == "__main__":
-    # 단독 테스트 코드
-    # 앞서 만든 _reversed.csv 파일 등을 테스트로 사용하기 좋습니다.
-    test_file = 'verlander_regular_season_v0.csv'
-    add_prev_pitch_feature(test_file, overwrite=False)
+    add_prev_pitch_feature('sample_data_step5.csv', overwrite=False)

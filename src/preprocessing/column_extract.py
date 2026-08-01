@@ -39,5 +39,4 @@ if __name__ == "__main__":
         'balls', 'strikes', 'outs_when_up', 'on_1b', 'on_2b', 'on_3b', 'stand',
         'pitch_number', 'events', 'bat_score', 'fld_score'
     ]
-    test_file = 'kershaw_2024-2025_regular_season.csv'
-    extract_column(selected_columns, test_file)
+    extract_column(selected_columns, 'sample_data.csv')

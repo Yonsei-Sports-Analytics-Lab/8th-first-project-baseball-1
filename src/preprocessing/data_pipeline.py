@@ -4,11 +4,14 @@ from pathlib import Path
 # 모듈 임포트
 from src.preprocessing.column_extract import extract_column
 from src.preprocessing.reverse_within_game import reverse_game_pitches
+from src.preprocessing.delete_nan import delete_nan_games
+from src.preprocessing.merge_pitch_type import merge_pitch_type
 from src.preprocessing.add_ops import add_ops_feature
 from src.preprocessing.add_prev_pitch import add_prev_pitch_feature
 from src.preprocessing.regularization import apply_regularization
+from src.preprocessing.add_output import process_pitch_output
 
-def run_pipeline(raw_file_name):
+def run_pipeline(raw_file_name, OVERWRITE= True):
     print("="*50)
     print(f"데이터 전처리 진행할 선수: {raw_file_name.split('_')[0]}")
     print("="*50)
@@ -42,30 +45,39 @@ def run_pipeline(raw_file_name):
     except Exception as e:
         print(f"-> bat_score_diff 계산 중 에러 발생: {e}")
 
-    # 중간 단계마다 별도의 파일이 생성되지 않도록 계속해서 동일한 원본에 덮어쓰기 설정
-    OVERWRITE = True
+    # [Step 2] nan 구종을 포함한 경기 데이터 제거중
+    print("\n[Step 2] nan 구종을 포함한 경기 데이터 제거중...")
+    step2_name = delete_nan_games(file_name, overwrite=OVERWRITE)
+
+    # [Step 3] 구종 통합중(필요시 진행)
+    print("\n[Step 3] 구종 통합중...")
+    step3_name = merge_pitch_type(step2_name, overwrite=OVERWRITE)
     
-    # [Step 2] 같은 날짜 내 투구 순서 역순 처리
-    print("\n[Step 2] 같은 날짜 내 투구 순서 역순 처리중...")
-    reverse_game_pitches(file_name, overwrite=OVERWRITE)
+    # [Step 4] 같은 날짜 내 투구 순서 역순 처리
+    print("\n[Step 4] 같은 날짜 내 투구 순서 역순 처리중...")
+    step4_name = reverse_game_pitches(step3_name, overwrite=OVERWRITE)
     
-    # [Step 3] 구종별 전년도 OPS 특성 추가
-    print("\n[Step 3] 구종별 상대 타자의 전년도 OPS 속성값 추가중...")
-    add_ops_feature(file_name, overwrite=OVERWRITE)
+    # [Step 5] 구종별 전년도 OPS 특성 추가
+    print("\n[Step 5] 구종별 상대 타자의 전년도 OPS 속성값 추가중...")
+    step5_name = add_ops_feature(step4_name, overwrite=OVERWRITE)
     
-    # [Step 4] 이전 투구(구종, 결과) 특성 원핫 인코딩
-    print("\n[Step 4] 이전 투구 내용 One-hot Encoding중...")
-    add_prev_pitch_feature(file_name, overwrite=OVERWRITE)
+    # [Step 6] 이전 투구(구종, 결과) 특성 원핫 인코딩
+    print("\n[Step 6] 이전 투구 내용 One-hot Encoding중...")
+    step6_name = add_prev_pitch_feature(step5_name, overwrite=OVERWRITE)
     
-    # [Step 5] 스케일링, 압박감(pressure), 주자(on_xb) 상황 정규화
-    print("\n[Step 5] Pressure, 주자 상황, 카운트 정규화중...")
-    apply_regularization(file_name, overwrite=OVERWRITE)
+    # [Step 7] 스케일링, 압박감(pressure), 주자(on_xb) 상황 정규화
+    print("\n[Step 7] Pressure, 주자 상황, 카운트 정규화중...")
+    step7_name = apply_regularization(step6_name, overwrite=OVERWRITE)
+
+    # [Step 8] Y_train/test에 들어갈 output 속성값 추가
+    print("\n[Step 8] output 속성값 추가중...")
+    step8_name = process_pitch_output(step7_name, overwrite=OVERWRITE)
     
     print("\n" + "="*50)
     print("데이터 전처리 파이프라인이 성공적으로 진행되었습니다!")
-    print(f"최종 저장 위치: data/processed/{file_name}")
+    print(f"최종 저장 위치: data/processed/{step8_name}")
     print("="*50)
 
 if __name__ == "__main__":
     # 단독 테스트를 위한 코드
-    run_pipeline('kershaw_2024-2025_regular_season.csv')
+    run_pipeline('sample_data.csv', True)
