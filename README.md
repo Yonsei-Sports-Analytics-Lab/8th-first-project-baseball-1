@@ -8,8 +8,7 @@
 
 협업 시 충돌을 방지하고 코드의 가독성을 높이기 위해 아래의 디렉토리 구조를 엄격히 준수합니다.
 
-* `data/raw/`: 원본 데이터 파일 보관 (수정 절대 금지)
-* `data/processed/`: 전처리 및 정제가 완료된 데이터 보관
+* `data/`: 원본/전처리 데이터, 모델 checkpoint 저장 디렉터리
 * `notebooks/`: 탐색적 데이터 분석(EDA) 및 실험용 Jupyter Notebook
 * `src/`: 프로젝트의 핵심 로직을 담당하는 파이썬 모듈
 * `requirements.txt`: 프로젝트 실행에 필요한 파이썬 패키지 목록
@@ -40,7 +39,7 @@
 
 ---
 
-## 💻 시작하기 (Getting Started)
+## 💻 환경 설치 방법 (Getting Started)
 
 프로젝트 환경을 로컬에 세팅하는 방법입니다.
 
@@ -48,3 +47,17 @@
 2. 디렉토리 이동: `cd [저장소 이름]`
 3. 가상환경 생성 및 실행: (권장) `python -m venv .venv` 후 활성화
 4. 패키지 설치: `pip install -r requirements.txt`
+
+
+---
+
+## ⚙️ 환경 변수 설정 (.env)
+
+프로젝트를 실행하기 전에 `.env` 파일을 생성하고 아래의 변수들을 설정해야 합니다. (`.env.example` 파일 참고)
+
+| 환경 변수명 | 설명 | 예시 |
+| :--- | :--- | :--- |
+| `PITCHER_LAST_NAME` | 검색할 투수의 성 (Last Name) | `Ryu` |
+| `PITCHER_FIRST_NAME` | 검색할 투수의 이름 (First Name) | `Hyunjin` |
+| `START_YEAR` | 데이터 크롤링을 시작할 연도 | `2015` |
+| `END_YEAR` | 데이터 크롤링을 종료할 마지막 연도 | `2023` |
