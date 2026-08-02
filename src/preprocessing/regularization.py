@@ -34,16 +34,19 @@ def apply_regularization(file_name: str, overwrite: bool = False):
         
     # 2. 카운트(볼, 스트라이크, 아웃) 정규화 속성 추가
     if 'balls' in df.columns:
-        df['ball_weight'] = df['balls'] / 4.0
+        df['ball_weight'] = df['balls'] / 3.0
     if 'strikes' in df.columns:
-        df['strike_weight'] = df['strikes'] / 3.0
+        df['strike_weight'] = df['strikes'] / 2.0
     if 'outs_when_up' in df.columns:
-        df['out_weight'] = df['outs_when_up'] / 3.0
+        df['out_weight'] = df['outs_when_up'] / 2.0
         
     # 3. 주자 상황 원핫 인코딩
     df['runner_on_1b'] = 0
     df['runner_on_2b'] = 0
     df['runner_on_3b'] = 0
+
+    # 좌/우타자 저장
+    df['batter_side'] = (df['stand'] == 'R').astype(int)
     
     if 'on_1b' in df.columns:
         df.loc[df['on_1b'].notna(), 'runner_on_1b'] = 1
@@ -58,7 +61,7 @@ def apply_regularization(file_name: str, overwrite: bool = False):
         df.drop(columns=unnamed_cols, inplace=True)
         
     # 4. 파일 저장
-    output_name = ''
+    output_name = file_name
     if overwrite:
         output_path = input_path
     else:
@@ -73,6 +76,4 @@ def apply_regularization(file_name: str, overwrite: bool = False):
     return output_name
 
 if __name__ == "__main__":
-    # 단독 테스트 코드
-    test_file = 'verlander_regular_season_v0.csv'
-    apply_regularization(test_file, overwrite=False)
+    apply_regularization('sample_data_step6.csv', overwrite=False)

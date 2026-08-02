@@ -12,10 +12,16 @@ data/raw/*
 !data/raw/README.md
 !data/raw/sample_data.csv
 
+# model checkpoints
+data/models/*
+!data/models/.gitkeep
+!data/models/sample_model.keras
+
 # processed data
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/README.md
+!data/processed/sample_data_*
 
 # OS Files
 .DS_Store

@@ -91,10 +91,8 @@ def add_ops_feature(file_name: str, overwrite: bool = False):
         if pd.isna(batter_id) or pd.isna(pitch_type):
             continue
             
-        cache_key = (batter_id, prev_year, pitch_type)
-        
         # 캐시에 없고, API로 불러온 적도 없다면 직접 계산(API 호출) 수행
-        if cache_key not in GLOBAL_OPS_CACHE and (batter_id, prev_year) not in fetched_batter_years:
+        if (batter_id, prev_year) not in fetched_batter_years:
             start_date = f'{prev_year}-03-01'
             end_date = f'{prev_year}-11-15'
             
@@ -115,9 +113,10 @@ def add_ops_feature(file_name: str, overwrite: bool = False):
                 print(f"Error fetching data for batter {batter_id} in {prev_year}: {e}")
                 fetched_batter_years.add((batter_id, prev_year))
                 
-        # 글로벌 캐시에서 값 가져오기 (없으면 0.0 유지)
-        ops_val = GLOBAL_OPS_CACHE.get(cache_key, 0.0)
-        df.at[idx, f'OPS%_{pitch_type}'] = ops_val
+        # 글로벌 캐시에서 가져와 '모든' 구종 컬럼에 채우기
+        for pt in unique_pitch_types:
+            ops_val = GLOBAL_OPS_CACHE.get((batter_id, prev_year, pt), 0.0)
+            df.at[idx, f'OPS%_{pt}'] = ops_val
             
     print() # 진행률 출력 후 줄바꿈
     df.drop(columns=['game_date_dt', 'prev_year'], inplace=True, errors='ignore')
@@ -128,7 +127,7 @@ def add_ops_feature(file_name: str, overwrite: bool = False):
         df.drop(columns=unnamed_cols, inplace=True)
     
     # Save the result
-    output_name = ''
+    output_name = file_name
     if overwrite:
         output_path = input_path
     else:
@@ -141,3 +140,6 @@ def add_ops_feature(file_name: str, overwrite: bool = False):
     df.to_csv(output_path, index=False, encoding='utf-8-sig')
     print(f"상대 타자의 OPS 속성 추가 작업이 완료되었습니다. 결과가 저장된 경로: {output_path}")
     return output_name
+
+if __name__ == '__main__':
+    add_ops_feature('sample_data_step4.csv', False)
