@@ -15,6 +15,7 @@ data/raw/*
 # model checkpoints
 data/models/*
 !data/models/.gitkeep
+!data/models/README.md
 !data/models/sample_model.keras
 
 # processed data
@@ -22,6 +23,13 @@ data/processed/*
 !data/processed/.gitkeep
 !data/processed/README.md
 !data/processed/sample_data_*
+
+# visualization output
+output/*
+!output/README.md
+!output/sample_heatmap.png
+!output/sample_learning_curve.png
+!output/.gitkeep
 
 # OS Files
 .DS_Store

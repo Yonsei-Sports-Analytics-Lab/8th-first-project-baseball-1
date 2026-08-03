@@ -78,6 +78,8 @@ def run_pipeline(raw_file_name, OVERWRITE= True):
     print(f"최종 저장 위치: data/processed/{step8_name}")
     print("="*50)
 
+    return step8_name
+
 if __name__ == "__main__":
     # 단독 테스트를 위한 코드
     run_pipeline('sample_data.csv', True)

@@ -5,9 +5,9 @@
 
 ## 📥 데이터 수집 및 세팅 방법
 
-본 프로젝트의 모델링 데이터는 [활용한 수집 도구]를 활용하여 수집된 [데이터 종류] 데이터를 기반으로 합니다. 5만 건 이상의 전체 데이터셋은 용량이 크므로 GitHub에 업로드하지 않습니다. 
+src.collection.pitcher_crawl 모듈을 활용하면 됩니다. 아래 명령어를 사용하세요:<br>
+```
+from src.collection.pitcher_crawl import pitcher_crawl
 
-팀원들은 로컬 환경에서 작업을 시작하기 전, 구글 드라이브 등 원격 드라이브를 통해 데이터를 세팅해 주세요.
-
-### 📥 데이터 다운로드 링크
-* **2024시즌 전체 투구 데이터 (Statcast):** [구글 드라이브 링크(클릭)](#)
+raw_file_name = pitcher_crawl(last_name, first_name, from_year, to_year)
+```

@@ -11,6 +11,7 @@
 * `data/`: 원본/전처리 데이터, 모델 checkpoint 저장 디렉터리
 * `notebooks/`: 탐색적 데이터 분석(EDA) 및 실험용 Jupyter Notebook
 * `src/`: 프로젝트의 핵심 로직을 담당하는 파이썬 모듈
+* `output/`: 모델 학습 과정의 Learning Curve 및 피처 시각화(히트맵 등) 결과물 저장 디렉터리
 * `requirements.txt`: 프로젝트 실행에 필요한 파이썬 패키지 목록
 
 ---

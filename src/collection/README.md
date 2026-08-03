@@ -7,5 +7,4 @@
 * **저장 위치:** 수집된 원본 데이터는 반드시 `../../data/raw/` 경로에 저장되도록 코드를 구성해야 합니다.
 
 ## 📄 파일 구성 예시
-* `statcast_scraper.py`: `pybaseball`을 활용하여 특정 기간의 투구(Pitch-by-pitch) 데이터를 수집하는 스크립트
-* `player_id_mapper.py`: FanGraphs 등 외부 사이트와 Statcast 간의 선수 ID를 매핑하고 병합하기 위한 스크립트
+* `pitcher_crawl.py`: 투수의 성/이름/연도를 입력받아 투구 데이터를 크롤링하는 모듈

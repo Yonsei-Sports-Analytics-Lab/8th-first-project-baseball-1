@@ -15,11 +15,10 @@
 
 생성된 데이터 파일은 어떤 과정을 거쳤는지 쉽게 알 수 있도록 명확하게 이름을 짓습니다.
 
-* `[데이터성격]_[처리내용]_[버전/날짜].csv`
+* `[last_name]_[수집 시작 연도]-[수집 종료 연도]_[시즌 종류(정규/포스트시즌)]_[버전].csv`
 * **예시:**
-  * `pitch_data_cleaned_v1.csv` (결측치 제거 완료)
-  * `pitch_features_scaled_202603.csv` (스케일링 및 파생 변수 추가 완료)
-  * `X_train_lstm.npy`, `y_train_lstm.npy` (LSTM 모델 입력용으로 형태 변환 완료)
+  * `kershaw_2025-2025_regular_season_v1.csv`
+  * `verlander_2019-2025_post_season_v1.csv`
 
 ## 🔄 전처리 실행 방법
 
@@ -27,6 +26,3 @@
 ```bash
 # 예시 스크립트 실행
 python src/preprocessing/data_pipeline.py
-
-### 📥 데이터 다운로드 링크
-* **2024시즌 전체 투구 데이터 (Statcast):** [구글 드라이브 링크(클릭)](#)

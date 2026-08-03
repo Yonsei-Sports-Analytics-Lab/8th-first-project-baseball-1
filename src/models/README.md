@@ -8,6 +8,5 @@
 * **가중치 저장:** 학습이 완료된 모델 가중치(예: `.pt`, `.h5` 파일)는 용량이 클 수 있으므로 `.gitignore`에 등록하여 GitHub에 직접 올라가지 않도록 주의하세요.
 
 ## 📄 파일 구성 예시
-* `lstm_classifier.py`: 시계열 투구 데이터를 입력받아 다음 구종을 예측하는 LSTM 모델 아키텍처 (PyTorch / TensorFlow)
+* `lstm_classifier.py`: 시계열 투구 데이터를 입력받아 다음 구종을 예측하는 LSTM 모델 아키텍처 (TensorFlow)
 * `train.py`: `processed` 폴더의 데이터를 불러와 모델을 학습시키고, 클래스 불균형 문제를 해결하기 위한 가중치(Class weights) 적용 로직 등을 포함하는 스크립트
-* `evaluate.py`: Test 데이터셋을 바탕으로 모델의 정확도, F1-score 등을 측정하고 Confusion Matrix를 계산하는 스크립트

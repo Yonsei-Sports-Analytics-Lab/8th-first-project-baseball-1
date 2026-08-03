@@ -116,7 +116,8 @@ def lstm_train(train_name:str, test_name:str, load_model_name = None, custom_wei
     model.summary()
 
     # 4. 콜백 설정
-    model_path = Path(__file__).resolve().parent.parent.parent / 'data' / 'models' / f"{train_name.replace('.csv','')}_{custom_str}.keras"
+    model_name = f"{train_name.replace('.csv','')}_{custom_str}.keras"
+    model_path = Path(__file__).resolve().parent.parent.parent / 'data' / 'models' / model_name
     checkpoint = ModelCheckpoint(
         filepath=model_path, # 저장할 파일명
         monitor='val_loss',                # 기준 지표
@@ -141,7 +142,7 @@ def lstm_train(train_name:str, test_name:str, load_model_name = None, custom_wei
 
     print(f'\n학습이 완료되었습니다. 모델은 {model_path}에 저장되었습니다.')
 
-    return history
+    return model_name, history
     
 
 if __name__ == '__main__':
